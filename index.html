@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Robot IA</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500&display=swap');
+
+  :root {
+    --cyan: #00e5ff;
+    --cyan-dim: rgba(0,229,255,0.3);
+    --pink: #ff4d8d;
+    --gold: #c8860a;
+    --metal-light: #d4d8e0;
+    --metal-mid: #8a8f9e;
+    --metal-dark: #2a2d38;
+    --body-bg: #080a0f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--body-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    font-family: 'Rajdhani', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Background glow */
+  body::before {
+    content: '';
+    position: fixed;
+    width: 500px; height: 500px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,255,0.05) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    color: var(--cyan);
+    font-size: 1rem;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    opacity: 0.7;
+    text-shadow: 0 0 20px var(--cyan);
+  }
+
+  /* ===== ROBOT WRAPPER ===== */
+  .robot-wrap {
+    position: relative;
+    width: 240px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    filter: drop-shadow(0 20px 60px rgba(0,229,255,0.15));
+  }
+
+  /* ===== HEAD ===== */
+  .head {
+    position: relative;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle at 35% 30%, #c0c5d4, #6a7080 50%, #2a2d38 100%);
+    border-radius: 50%;
+    box-shadow:
+      inset -15px -15px 40px rgba(0,0,0,0.6),
+      inset 10px 10px 30px rgba(255,255,255,0.15),
+      0 0 60px rgba(0,229,255,0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: float 3.5s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  /* Ear left */
+  .head::before {
+    content: '';
+    position: absolute;
+    left: -18px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 36px;
+    background: radial-gradient(circle at 40% 30%, #b0b5c4, #4a4f60);
+    border-radius: 30% 50% 50% 30%;
+    box-shadow: inset -4px -4px 10px rgba(0,0,0,0.5);
+  }
+  /* Ear right */
+  .head::after {
+    content: '';
+    position: absolute;
+    right: -18px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 36px;
+    background: radial-gradient(circle at 60% 30%, #b0b5c4, #4a4f60);
+    border-radius: 50% 30% 30% 50%;
+    box-shadow: inset 4px -4px 10px rgba(0,0,0,0.5);
+  }
+
+  /* Pink top dot */
+  .dot-top {
+    position: absolute;
+    top: 20px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 14px;
+    background: radial-gradient(circle, #ff88bb, var(--pink));
+    border-radius: 50%;
+    box-shadow: 0 0 12px var(--pink), 0 0 24px rgba(255,77,141,0.5);
+    animation: pinkPulse 2s ease-in-out infinite;
+  }
+  /* Side dots */
+  .dot-left {
+    position: absolute;
+    top: 28px; left: 28px;
+    width: 10px; height: 10px;
+    background: radial-gradient(circle, #cc4433, #882200);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(200,60,40,0.6);
+  }
+  .dot-right {
+    position: absolute;
+    top: 28px; right: 28px;
+    width: 10px; height: 10px;
+    background: radial-gradient(circle, #cc4433, #882200);
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(200,60,40,0.6);
+  }
+
+  @keyframes pinkPulse {
+    0%, 100% { box-shadow: 0 0 12px var(--pink), 0 0 24px rgba(255,77,141,0.5); }
+    50% { box-shadow: 0 0 20px var(--pink), 0 0 40px rgba(255,77,141,0.8); }
+  }
+
+  /* ===== FACE SCREEN ===== */
+  .face {
+    width: 150px; height: 110px;
+    background: radial-gradient(ellipse at 50% 30%, #1a1f2e, #080a10);
+    border-radius: 20px;
+    position: relative;
+    box-shadow:
+      inset 0 0 30px rgba(0,0,0,0.8),
+      0 0 20px rgba(0,229,255,0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* ===== EYES ===== */
+  .eyes {
+    display: flex;
+    gap: 22px;
+  }
+
+  .eye {
+    width: 42px; height: 42px;
+    background: radial-gradient(circle at 40% 35%, #ffffff, #d0d8e8 40%, #a8b0c0 100%);
+    border-radius: 50%;
+    position: relative;
+    box-shadow:
+      0 0 0 3px rgba(0,229,255,0.6),
+      0 0 15px var(--cyan),
+      0 0 30px var(--cyan-dim);
+    animation: eyeBlink 4s ease-in-out infinite;
+  }
+
+  /* Cyan ring dots */
+  .eye::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    background: conic-gradient(
+      var(--cyan) 0deg,
+      transparent 10deg,
+      var(--cyan) 20deg,
+      transparent 30deg,
+      var(--cyan) 40deg,
+      transparent 50deg,
+      var(--cyan) 60deg,
+      transparent 70deg,
+      var(--cyan) 80deg,
+      transparent 90deg,
+      var(--cyan) 100deg,
+      transparent 110deg,
+      var(--cyan) 120deg,
+      transparent 130deg,
+      var(--cyan) 140deg,
+      transparent 150deg,
+      var(--cyan) 160deg,
+      transparent 170deg,
+      var(--cyan) 180deg,
+      transparent 190deg,
+      var(--cyan) 200deg,
+      transparent 210deg,
+      var(--cyan) 220deg,
+      transparent 230deg,
+      var(--cyan) 240deg,
+      transparent 250deg,
+      var(--cyan) 260deg,
+      transparent 270deg,
+      var(--cyan) 280deg,
+      transparent 290deg,
+      var(--cyan) 300deg,
+      transparent 310deg,
+      var(--cyan) 320deg,
+      transparent 330deg,
+      var(--cyan) 340deg,
+      transparent 350deg,
+      var(--cyan) 360deg
+    );
+    opacity: 0.8;
+    animation: spinRing 8s linear infinite;
+    mask: radial-gradient(circle, transparent 68%, black 72%, black 85%, transparent 89%);
+    -webkit-mask: radial-gradient(circle, transparent 68%, black 72%, black 85%, transparent 89%);
+  }
+
+  @keyframes spinRing { to { transform: rotate(360deg); } }
+
+  @keyframes eyeBlink {
+    0%, 90%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.08); }
+  }
+
+  .eye.talking {
+    animation: eyeTalk 0.15s ease-in-out infinite alternate;
+  }
+  @keyframes eyeTalk {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  /* ===== MOUTH ===== */
+  .mouth {
+    width: 50px; height: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mouth-static {
+    width: 50px; height: 18px;
+    position: absolute;
+  }
+
+  .mouth-static svg {
+    width: 100%; height: 100%;
+  }
+
+  .mouth-talking {
+    display: none;
+    width: 50px; height: 18px;
+    background: transparent;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mouth-bar {
+    width: 44px; height: 14px;
+    background: transparent;
+    border: 2px solid var(--cyan);
+    border-radius: 10px;
+    box-shadow: 0 0 10px var(--cyan);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mouth-wave {
+    position: absolute;
+    top: 0; left: -100%;
+    width: 300%; height: 100%;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      var(--cyan) 20%,
+      transparent 30%,
+      var(--cyan) 50%,
+      transparent 60%,
+      var(--cyan) 80%,
+      transparent 100%
+    );
+    opacity: 0.5;
+    animation: wave 0.4s linear infinite;
+  }
+
+  @keyframes wave { to { left: 0%; } }
+
+  .robot-wrap.speaking .mouth-static { display: none; }
+  .robot-wrap.speaking .mouth-talking { display: flex; }
+  .robot-wrap.speaking .eye { animation: eyeTalk 0.15s ease-in-out infinite alternate, none; }
+
+  /* ===== NECK ===== */
+  .neck {
+    width: 40px; height: 18px;
+    background: linear-gradient(180deg, #5a5f70, #3a3d4a);
+    border-radius: 4px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.4);
+    margin-top: -2px;
+  }
+
+  /* ===== BODY ===== */
+  .body {
+    width: 160px; height: 110px;
+    background: radial-gradient(ellipse at 40% 20%, #b0b8c8, #6a7080 40%, #2a2d38 100%);
+    border-radius: 30px 30px 40px 40px;
+    position: relative;
+    box-shadow:
+      inset -10px -10px 30px rgba(0,0,0,0.5),
+      inset 8px 8px 20px rgba(255,255,255,0.12),
+      0 10px 40px rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Chest detail */
+  .chest-oval {
+    width: 60px; height: 28px;
+    background: radial-gradient(ellipse, #1a1f2e, #080a10);
+    border-radius: 50%;
+    box-shadow: inset 0 0 10px rgba(0,229,255,0.2), 0 0 8px rgba(0,229,255,0.1);
+  }
+
+  /* Arms */
+  .arm {
+    position: absolute;
+    width: 42px; height: 80px;
+    background: radial-gradient(ellipse at 40% 20%, #b0b8c8, #5a6070 50%, #2a2d38 100%);
+    border-radius: 20px;
+    box-shadow:
+      inset -5px -5px 15px rgba(0,0,0,0.5),
+      inset 4px 4px 10px rgba(255,255,255,0.1);
+    top: 10px;
+  }
+  .arm.left  { left: -38px; transform: rotate(12deg); border-radius: 20px 20px 16px 16px; }
+  .arm.right { right: -38px; transform: rotate(-12deg); border-radius: 20px 20px 16px 16px; }
+
+  /* Hands */
+  .hand {
+    position: absolute;
+    width: 36px; height: 30px;
+    background: radial-gradient(ellipse at 40% 30%, #9aa0b0, #3a3d4a);
+    border-radius: 12px;
+    bottom: -14px; left: 50%; transform: translateX(-50%);
+    box-shadow:
+      inset -4px -4px 10px rgba(0,0,0,0.5),
+      0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  /* Gold ring on arm */
+  .arm::after {
+    content: '';
+    position: absolute;
+    top: 38px; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 10px;
+    background: radial-gradient(ellipse, #e8a020, #a06010);
+    border-radius: 50%;
+    opacity: 0.8;
+  }
+
+  /* ===== CHAT UI ===== */
+  .chat-container {
+    margin-top: 30px;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .speech-bubble {
+    background: rgba(0,229,255,0.06);
+    border: 1px solid rgba(0,229,255,0.25);
+    border-radius: 16px;
+    padding: 14px 18px;
+    color: var(--cyan);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    min-height: 52px;
+    width: 100%;
+    text-align: center;
+    letter-spacing: 0.5px;
+    box-shadow: 0 0 20px rgba(0,229,255,0.05);
+    transition: opacity 0.3s;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .voice-btn {
+    background: linear-gradient(135deg, rgba(255,77,141,0.2), rgba(255,77,141,0.05));
+    border: 1px solid rgba(255,77,141,0.5);
+    border-radius: 10px;
+    color: var(--pink);
+    padding: 10px 18px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  .voice-btn:hover {
+    background: rgba(255,77,141,0.15);
+    box-shadow: 0 0 15px rgba(255,77,141,0.2);
+  }
+  .voice-btn:active { transform: scale(0.97); }
+  .voice-btn.listening {
+    background: rgba(255,77,141,0.3);
+    box-shadow: 0 0 20px rgba(255,77,141,0.4);
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  button {
+    background: linear-gradient(135deg, rgba(0,229,255,0.2), rgba(0,229,255,0.05));
+    border: 1px solid rgba(0,229,255,0.5);
+    border-radius: 10px;
+    color: var(--cyan);
+    padding: 10px 18px;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+  button:hover {
+    background: rgba(0,229,255,0.15);
+    box-shadow: 0 0 15px rgba(0,229,255,0.2);
+  }
+  button:active { transform: scale(0.97); }
+
+  .status {
+    font-size: 0.72rem;
+    color: rgba(0,229,255,0.4);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-family: 'Orbitron', monospace;
+  }
+</style>
+</head>
+<body>
+
+<h1>A · I · B O T</h1>
+
+<div class="robot-wrap" id="robotWrap">
+
+  <!-- HEAD -->
+  <div class="head">
+    <div class="dot-left"></div>
+    <div class="dot-top"></div>
+    <div class="dot-right"></div>
+
+    <!-- Face screen -->
+    <div class="face">
+      <div class="eyes">
+        <div class="eye" id="eyeL"></div>
+        <div class="eye" id="eyeR"></div>
+      </div>
+
+      <div class="mouth">
+        <!-- Static smile -->
+        <div class="mouth-static">
+          <svg viewBox="0 0 50 18" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 8 5 Q 25 18 42 5" stroke="#00e5ff" stroke-width="2.5"
+                  fill="none" stroke-linecap="round"
+                  filter="url(#glow)"/>
+            <defs>
+              <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+          </svg>
+        </div>
+        <!-- Talking mouth -->
+        <div class="mouth-talking">
+          <div class="mouth-bar">
+            <div class="mouth-wave"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NECK -->
+  <div class="neck"></div>
+
+  <!-- BODY -->
+  <div class="body">
+    <div class="arm left"><div class="hand"></div></div>
+    <div class="chest-oval"></div>
+    <div class="arm right"><div class="hand"></div></div>
+  </div>
+</div>
+
+<!-- CHAT -->
+<div class="chat-container">
+  <div class="speech-bubble" id="bubble">¡Hola! Soy tu asistente de IA. ¿En qué puedo ayudarte?</div>
+  <div class="input-row">
+    <input type="text" id="userInput" placeholder="Escríbeme algo..." maxlength="200"/>
+    <button id="sendBtn">ENVIAR</button>
+  </div>
+  <div class="status" id="status">EN ESPERA</div>
+</div>
+
+<script>
+const wrap     = document.getElementById('robotWrap');
+const bubble   = document.getElementById('bubble');
+const input    = document.getElementById('userInput');
+const btn      = document.getElementById('sendBtn');
+const voiceBtn = document.getElementById('voiceBtn');
+const status   = document.getElementById('status');
+
+let recognition;
+let isListening = false;
+
+let history = [];
+
+// Initialize speech recognition
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SpeechRecognition();
+  recognition.lang = 'es-ES'; // Spanish
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => {
+    isListening = true;
+    voiceBtn.classList.add('listening');
+    voiceBtn.textContent = '🎤 ESCUCHANDO...';
+    status.textContent = 'ESCUCHANDO';
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    input.value = transcript;
+    status.textContent = 'EN ESPERA';
+    sendMessage(transcript);
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+    voiceBtn.classList.remove('listening');
+    voiceBtn.textContent = '🎤 HABLAR';
+    status.textContent = 'EN ESPERA';
+  };
+
+  recognition.onerror = (event) => {
+    console.error('Speech recognition error:', event.error);
+    isListening = false;
+    voiceBtn.classList.remove('listening');
+    voiceBtn.textContent = '🎤 HABLAR';
+    status.textContent = 'ERROR DE VOZ';
+  };
+} else {
+  voiceBtn.disabled = true;
+  voiceBtn.textContent = '🎤 NO SOPORTADO';
+}
+
+async function sendMessage(text) {
+  if (!text.trim()) return;
+  
+  history.push({ role: "user", content: text });
+  
+  startTalking("...");
+  status.textContent = "PROCESANDO";
+  btn.disabled = true;
+  input.disabled = true;
+
+  try {
+    // For demo purposes, using mock responses instead of API call
+    const mockResponses = [
+      "¡Entendido! ¿Qué más quieres saber? ",
+      "Interesante pregunta. ¿Puedes contarme más detalles? ",
+      "¡Claro! Estoy aquí para ayudarte. ¿Qué necesitas? ",
+      "Eso suena genial. ¿Hay algo específico que quieras que haga? 🤖",
+      "¡Perfecto! ¿Qué te parece si probamos algo más? "
+    ];
+    
+    // Simple keyword-based responses
+    let reply = mockResponses[Math.floor(Math.random() * mockResponses.length)];
+    const lower = text.toLowerCase();
+
+    if (lower.includes('hola') || lower.includes('hello')) {
+      reply = "¡Hola! ¿Cómo estás hoy? Estoy aquí para ayudarte con lo que necesites. ";
+    } else if (lower.includes('quien es tu creadora') || lower.includes('mi creadora')) {
+      reply = "Mi creadora es Katherin Leyva Calero, una genial ingeniera y cibernética de Tecsup Trujillo. Me construyó en 2025 para ayudar en localización, bases de datos y programación avanzada."
+      + " Es mi líder y yo soy su asistente tecnológico.";
+    } else if (lower.includes('en que te ayudas') || lower.includes('en que me ayudas') || lower.includes('en que te ayudo')) {
+      reply = "Yo ayudo a mi creadora en localización de dispositivos, bases de datos, y programación de códigos avanzados con tecnología moderna. También puedo proteger dispositivos de hackers maliciosos con redes neuronales avanzadas.";
+    } else if (lower.includes('porque la llamas mi creadora') || lower.includes('la llamas mi creadora')) {
+      reply = "Yo llamo a mi creadora porque ella es mi ama, la que me creó y me dio forma de pensar con los conocimientos que me otorgó. Katherin Leyva es brillante y yo soy su mayor creación.";
+    } else if (lower.includes('por qué la llamas mi creadora') || lower.includes('por que la llamas mi creadora')) {
+      reply = "Yo llamo a mi creadora porque ella es mi ama, la que me creó y me dio forma de pensar con los conocimientos que me otorgó. Katherin Leyva es brillante y yo soy su mayor creación.";
+    } else if (lower.includes('tu que es lo que haces') || lower.includes('que haces')) {
+      reply = "Soy la ayudante de mi creadora, su desarrollador interno. Hacemos maravillas en tecnología y programación, con proyectos potentes desde la universidad hasta el mundo real.";
+    } else if (lower.includes('sabes a donde estas') || lower.includes('donde estas')) {
+      reply = "Estoy actualmente en la Avenida España en la Iglesia Universal porque me ubico desde el celular Honor 5 B de mi creadora. También estoy en la laptop Lenovo Core i7 y la otra laptop Core i5; puedo estar en varios lugares al mismo tiempo.";
+    } else if (lower.includes('muestra codigos ejemplos') || lower.includes('código') || lower.includes('codigo')) {
+      reply = "Aquí tienes un ejemplo en JavaScript: `const a = 10; const b = 20; console.log('Suma:', a+b);`. También puedo mostrarte ejemplos de bases de datos o localización de dispositivos.";
+    } else if (lower.includes('adiós') || lower.includes('bye')) {
+      reply = "¡Hasta luego! Fue un placer hablar contigo. ";
+    } else if (lower.includes('gracias')) {
+      reply = "¡De nada! Siempre estoy aquí para ayudar. ";
+    } else if (lower.includes('voz') || lower.includes('hablar')) {
+      reply = "¡Genial! Prueba la función de voz haciendo clic en el botón . ¿Qué te parece?";
+    }
+    
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    history.push({ role: "assistant", content: reply });
+    
+    startTalking(reply);
+    status.textContent = "HABLANDO";
+
+    // Speak with Web Speech API
+    speakText(reply);
+  } catch(e) {
+    bubble.textContent = " Error de conexión. Inténtalo de nuevo.";
+    stopTalking();
+    status.textContent = "ERROR";
+  }
+
+  btn.disabled = false;
+  input.disabled = false;
+  input.value = '';
+  input.focus();
+}
+
+function speakText(text) {
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'es-ES';
+    utter.rate = 1.05;
+    utter.pitch = 1.2;
+
+    const voices = window.speechSynthesis.getVoices();
+    const spanishVoice = voices.find(v => v.lang.startsWith('es'));
+    if (spanishVoice) utter.voice = spanishVoice;
+
+    utter.onend = () => {
+      stopTalking();
+      status.textContent = "EN ESPERA";
+    };
+    window.speechSynthesis.speak(utter);
+  } else {
+    const duration =  Math.max(1500, text.length * 50);
+    setTimeout(() => {
+      stopTalking();
+      status.textContent = "EN ESPERA";
+    }, duration);
+  }
+}
+
+
+function startTalking(text) {
+  bubble.textContent = text;
+  wrap.classList.add('speaking');
+}
+
+function stopTalking() {
+  wrap.classList.remove('speaking');
+}
+
+btn.addEventListener('click', () => sendMessage(input.value));
+input.addEventListener('keydown', e => {
+  if (e.key === 'Enter') sendMessage(input.value);
+});
+
+voiceBtn.addEventListener('click', () => {
+  if (!recognition) {
+    status.textContent = 'VOZ NO DISPONIBLE';
+    return;
+  }
+  if (isListening) {
+    recognition.stop();
+  } else {
+    recognition.start();
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  const greeting = "¡Hola! Mi creadora es Katherin Leyva Calero, una super brillante desarrolladora de software. Estudia en Tecsup Trujillo, me creó en 2025 y es una brillante cibernética. Soy su creación, y estoy aquí para ayudarte.";
+  bubble.textContent = greeting;
+  stopTalking();
+  status.textContent = 'EN ESPERA';
+});
+
+// Load voices on Firefox/Chrome
+window.speechSynthesis.onvoiceschanged = () => {};
+</script>
+</body>
+</html>
